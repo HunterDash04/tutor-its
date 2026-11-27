@@ -1,0 +1,55 @@
+{
+ "escritorio": {
+  "carga_login_s": {
+   "mediana": 1.06,
+   "max": 1.89
+  },
+  "registro_s": {
+   "mediana": 0.88,
+   "max": 0.94
+  },
+  "primera_recomendacion_s": {
+   "mediana": 0.42,
+   "max": 0.95
+  },
+  "registrar_resultado_s": {
+   "mediana": 0.38,
+   "max": 0.69
+  },
+  "desborde_horizontal_px": 0,
+  "n_por_medida": {
+   "carga_login_s": 3,
+   "registro_s": 3,
+   "primera_recomendacion_s": 3,
+   "registrar_resultado_s": 9,
+   "desborde_horizontal_px": 3
+  }
+ },
+ "movil": {
+  "carga_login_s": {
+   "mediana": 1.03,
+   "max": 1.05
+  },
+  "registro_s": {
+   "mediana": 0.86,
+   "max": 0.89
+  },
+  "primera_recomendacion_s": {
+   "mediana": 0.45,
+   "max": 0.94
+  },
+  "registrar_resultado_s": {
+   "mediana": 0.29,
+   "max": 0.58
+  },
+  "desborde_horizontal_px": 0,
+  "n_por_medida": {
+   "carga_login_s": 3,
+   "registro_s": 3,
+   "primera_recomendacion_s": 3,
+   "registrar_resultado_s": 9,
+   "desborde_horizontal_px": 3
+  }
+ },
+ "navegador": "Chromium 141.0.7390.37"
+}

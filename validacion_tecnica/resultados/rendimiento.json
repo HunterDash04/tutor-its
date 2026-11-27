@@ -1,0 +1,81 @@
+{
+ "carga_modelo": {
+  "n": 5,
+  "mediana_ms": 1123.8,
+  "p95_ms": 1231.6,
+  "max_ms": 1234.0
+ },
+ "recomendacion": {
+  "n": 900,
+  "mediana_ms": 30.8,
+  "p95_ms": 38.3,
+  "max_ms": 84.5
+ },
+ "registro": {
+  "n": 900,
+  "mediana_ms": 5.6,
+  "p95_ms": 8.4,
+  "max_ms": 26.2
+ },
+ "ciclo_por_historial": {
+  "0-49": {
+   "n": 150,
+   "mediana_ms": 33.4,
+   "p95_ms": 37.2,
+   "max_ms": 88.0
+  },
+  "50-99": {
+   "n": 150,
+   "mediana_ms": 34.8,
+   "p95_ms": 39.8,
+   "max_ms": 59.2
+  },
+  "100-199": {
+   "n": 300,
+   "mediana_ms": 36.2,
+   "p95_ms": 42.7,
+   "max_ms": 57.6
+  },
+  "200-299": {
+   "n": 300,
+   "mediana_ms": 41.0,
+   "p95_ms": 49.6,
+   "max_ms": 65.0
+  }
+ },
+ "interaccion_app_registrar": {
+  "n": 30,
+  "mediana_ms": 74.6,
+  "p95_ms": 82.2,
+  "max_ms": 82.9
+ },
+ "concurrencia_1": {
+  "n": 10,
+  "mediana_ms": 36.5,
+  "p95_ms": 40.8,
+  "max_ms": 41.5,
+  "errores": 0,
+  "duracion_s": 0.4
+ },
+ "concurrencia_10": {
+  "n": 100,
+  "mediana_ms": 337.8,
+  "p95_ms": 669.2,
+  "max_ms": 1173.8,
+  "errores": 0,
+  "duracion_s": 4.1
+ },
+ "concurrencia_25": {
+  "n": 250,
+  "mediana_ms": 641.0,
+  "p95_ms": 2491.2,
+  "max_ms": 5719.5,
+  "errores": 0,
+  "duracion_s": 11.0
+ },
+ "entorno": {
+  "cpu": 2,
+  "python": "3.13.16",
+  "bd": "SQLite (local)"
+ }
+}
