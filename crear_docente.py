@@ -1,5 +1,5 @@
 """
-Crea (o restablece) la cuenta docente. Se ejecuta UNA vez:
+Crea (o restablece) la cuenta docente. Se ejecuta una sola vez:
 
     py crear_docente.py
 

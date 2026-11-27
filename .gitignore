@@ -9,3 +9,7 @@ datasets/
 vle_features_agregadas.csv
 dataset_estudiante_corte*.csv
 modelo_diagnostico_final.pkl
+
+# Pruebas
+.pytest_cache/
+.coverage

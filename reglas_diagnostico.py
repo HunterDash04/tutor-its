@@ -1,14 +1,14 @@
 """
-reglas_diagnostico.py — fuente única de verdad para los estados cognitivos del ITS.
+Definición de los estados cognitivos del ITS, compartida por la app, el simulador y el pipeline.
 
-Estados (3): definidos a partir de final_result de OULAD.
+Estados (3), definidos a partir de final_result de OULAD:
   - Riesgo - Reforzar Fundamentos      (Fail + Withdrawn)
   - Aprendizaje Normal - Mantener Ruta (Pass)
   - Dominio Alto - Ruta Avanzada       (Distinction)
 
-Fail y Withdrawn se agrupan porque ambos requieren la misma intervención pedagógica
-(remediación) y, a mitad de curso, el comportamiento observable no permite
-distinguirlos de forma fiable (experimento de 4 clases: F1 de Withdrawn = 0.10).
+Fail y Withdrawn se agrupan porque los dos requieren remediación y, a mitad de curso, el
+comportamiento observable no permite distinguirlos bien (en el experimento con 4 clases, el
+F1 de Withdrawn fue 0.10).
 """
 import numpy as np
 
@@ -28,11 +28,9 @@ def etiquetar_estado_cognitivo(final_result):
     return MAPEO_ESTADO_COGNITIVO.get(final_result, ESTADO_NORMAL)
 
 
-# ---------------------------------------------------------------------------
-# GPA de referencia SOLO para poblar la base de datos del simulador (calibrar la
-# dificultad inicial). NO se usa como variable del modelo predictivo: incluye un
-# componente aleatorio y por eso fue retirado del Modelo A.
-# ---------------------------------------------------------------------------
+# GPA de referencia solo para poblar la base del simulador (calibra la dificultad inicial).
+# No es variable del modelo predictivo: tiene un componente aleatorio y por eso se retiró
+# del Modelo A.
 EDUC_SCORE = {
     'No Formal quals': 0,
     'Lower Than A Level': 1,
@@ -51,12 +49,9 @@ def calcular_gpa_historico(highest_education, num_of_prev_attempts, id_student):
     return round(min(max(gpa, 8.0), 20.0), 1)
 
 
-# ---------------------------------------------------------------------------
-# Diagnóstico para sesiones EN VIVO (simulador de consola).
-# Sistema de reglas explícito, separado del Modelo A validado estadísticamente
-# (el simulador no dispone del historial de clics y notas de medio curso que
-# usa el modelo). Produce los mismos 3 estados.
-# ---------------------------------------------------------------------------
+# Diagnóstico para las sesiones del simulador de consola. Son reglas explícitas, separadas
+# del Modelo A, porque el simulador no tiene el historial de clics y notas de medio curso
+# que usa ese modelo. Produce los mismos 3 estados.
 UMBRAL_RIESGO_INTENTOS = 5
 UMBRAL_RIESGO_ATRASO = 0
 UMBRAL_RIESGO_TIEMPO = 450
@@ -77,16 +72,14 @@ def diagnosticar_estado_vivo(tiempo_segundos, n_intentos, exito_fallo, dias_atra
     return ESTADO_NORMAL
 
 
-# ---------------------------------------------------------------------------
-# Diagnóstico en vivo CALIBRADO CON DATOS (reemplaza a diagnosticar_estado_vivo en la app).
+# Diagnóstico en vivo calibrado con datos; es el que usa la app en lugar de
+# diagnosticar_estado_vivo.
 #
-# Índice de rendimiento = media móvil exponencial de (éxito al primer envío − P(éxito) predicha
-# por el recomendador). Mide si el estudiante rinde por encima o por debajo de lo esperado
-# para la dificultad de los problemas que resolvió.
-# Los umbrales se calcularon con usuarios reales de Codeforces no usados en el entrenamiento,
-# de modo que la proporción de estados reproduzca la observada en OULAD
-# (entrenar_recomendador.py -> calibracion_diagnostico.json).
-# ---------------------------------------------------------------------------
+# Índice de rendimiento: media móvil exponencial de (éxito al primer envío - P(éxito) predicha
+# por el recomendador). Indica si el estudiante rinde por encima o por debajo de lo esperado
+# para la dificultad de los problemas que intentó. Los umbrales se calcularon con usuarios de
+# Codeforces que no se usaron en el entrenamiento, para que la proporción de estados sea la de
+# OULAD (los genera entrenar_recomendador.py en calibracion_diagnostico.json).
 import json
 import os
 

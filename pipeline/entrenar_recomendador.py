@@ -1,33 +1,31 @@
 """
-entrenar_recomendador.py — entrena y evalúa el motor de recomendación con datos
-REALES de Codeforces (datasets/codeforces/, generados por descargar_codeforces.py).
+Entrena y evalúa el motor de recomendación con los datos de Codeforces que genera
+descargar_codeforces.py (datasets/codeforces/).
 
-Unidad de análisis: el PRIMER intento de un usuario en un problema.
-Variable objetivo: ¿lo resolvió en su primer envío? (éxito al primer intento).
+Unidad de análisis: el primer intento de un usuario en un problema.
+Variable objetivo: si lo resolvió en su primer envío.
 
 Protocolo:
-  1. Se separan los usuarios 80/20 (los de prueba nunca se usan para entrenar ni para
-     calcular estadísticas colaborativas).
-  2. Para cada usuario se reproduce su historial en orden cronológico: las variables de
-     cada intento se calculan SOLO con lo ocurrido antes (sin mirar el futuro). La
-     dificultad colectiva de los problemas se calcula siempre con OTROS usuarios
-     (fuera de pliegue en entrenamiento; solo usuarios de entrenamiento en la prueba).
-  3. Se comparan: azar, dificultad colectiva, Elo, PFA (regresión logística),
-     regresión logística completa, Random Forest y Gradient Boosting híbrido.
-  4. Evaluación en usuarios de prueba: AUC, log-loss, Brier, accuracy, IC95% bootstrap
-     por usuario, calibración (¿si predice 70%, acierta ~70%?) y detección de los
-     problemas que el estudiante fallará (Precision@5 frente al azar, Wilcoxon).
+  1. Los usuarios se separan 80/20. Los de prueba nunca se usan para entrenar ni para
+     calcular estadísticas colaborativas.
+  2. El historial de cada usuario se reproduce en orden cronológico y las variables de cada
+     intento se calculan solo con lo ocurrido antes. La dificultad colectiva de un problema
+     se calcula siempre con otros usuarios (fuera de pliegue en entrenamiento; solo usuarios
+     de entrenamiento en la prueba).
+  3. Se comparan azar, dificultad colectiva, Elo, PFA (regresión logística), regresión
+     logística completa, Random Forest y Gradient Boosting híbrido.
+  4. En los usuarios de prueba se miden AUC, log-loss, Brier y accuracy, con IC 95 % bootstrap
+     por usuario, la calibración (si predice 70 %, que acierte cerca del 70 %) y la detección
+     de los problemas que el estudiante fallará (Precision@5 frente al azar, prueba de Wilcoxon).
+  5. Ajuste de hiperparámetros del modelo híbrido (RandomizedSearchCV con validación agrupada
+     por usuario, solo con usuarios de entrenamiento).
+  6. Calibración del diagnóstico en vivo: el estado del estudiante es su rendimiento reciente
+     respecto de lo esperado (media móvil exponencial del residuo éxito - P(éxito)). Los
+     umbrales se fijan por cuantiles para reproducir la proporción de estados de OULAD, y una
+     prueba de razón de verosimilitud verifica que el estado ayuda a predecir el siguiente intento.
 
-  5. Ajuste de hiperparámetros del modelo híbrido (RandomizedSearchCV con validación
-     agrupada por usuario, solo con usuarios de entrenamiento).
-  6. Calibración del diagnóstico en vivo: el estado del estudiante se define como su
-     rendimiento reciente respecto de lo esperado (media móvil exponencial del residuo
-     éxito − P(éxito)). Los umbrales se fijan por cuantiles para reproducir la proporción
-     de estados observada en OULAD (Riesgo/Normal/Dominio), y se verifica que el estado
-     aporte información para predecir el siguiente intento (prueba de razón de verosimilitud).
-
-Genera resultados_recomendador/, motor_recomendacion.pkl y calibracion_diagnostico.json
-(los usan la app y el simulador).
+Genera resultados_recomendador/, motor_recomendacion.pkl y calibracion_diagnostico.json, que
+usan la app y el simulador.
 """
 import os
 import sys
@@ -278,9 +276,9 @@ def main():
         json.dump(calib_diag, f, ensure_ascii=False, indent=2)
 
     texto = (f"\nHiperparámetros del modelo híbrido: {mejores} (AUC CV={auc_cv:.4f})\n"
-             f"\nModelo híbrido — AUC {tabla.set_index('Método').loc['Híbrido (Gradient Boosting)', 'AUC']:.4f} "
+             f"\nModelo híbrido: AUC {tabla.set_index('Método').loc['Híbrido (Gradient Boosting)', 'AUC']:.4f} "
              f"(IC95% por usuarios: [{ic[0]:.4f}, {ic[1]:.4f}])\n"
-             f"Elo solo — IC95% AUC: [{ic_elo[0]:.4f}, {ic_elo[1]:.4f}]\n"
+             f"Elo solo: IC95% AUC: [{ic_elo[0]:.4f}, {ic_elo[1]:.4f}]\n"
              f"Detección de problemas que el estudiante fallará (Precision@5, {len(prec)} usuarios): "
              f"híbrido {prec.mean():.3f} vs azar {azar.mean():.3f}; Wilcoxon W={w:.0f}, p={pval:.2e}\n"
              f"\nCalibración (prob. predicha vs tasa real de éxito):\n{calib.to_string()}\n"

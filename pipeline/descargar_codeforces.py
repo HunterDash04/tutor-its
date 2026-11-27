@@ -1,22 +1,22 @@
 """
-descargar_codeforces.py — descarga datos REALES de Codeforces para el recomendador.
+Descarga los datos de Codeforces que usa el recomendador.
 
-Usa solo la API pública oficial (https://codeforces.com/apiHelp), sin clave.
-Respeta el límite de ~1 consulta cada 2 segundos.
+Usa solo la API pública oficial (https://codeforces.com/apiHelp), sin clave, y respeta el
+límite de una consulta cada 2 segundos, aproximadamente.
 
-Qué descarga:
-  1. Catálogo de problemas con sus etiquetas reales y su dificultad (rating).
-  2. Una muestra aleatoria de usuarios ACTIVOS de nivel principiante-intermedio
-     (rating 800-1599), para que se parezcan a estudiantes que están aprendiendo.
-  3. El historial de envíos de cada usuario de la muestra (veredicto, hora, problema).
+Descarga:
+  1. El catálogo de problemas con sus etiquetas y su dificultad (rating).
+  2. Una muestra aleatoria de usuarios activos con rating de 800 a 1599, un nivel parecido
+     al de estudiantes que están aprendiendo.
+  3. El historial de envíos de cada usuario de la muestra (veredicto, hora y problema).
 
-Privacidad: los nombres de usuario se reemplazan por un identificador anónimo
-(hash); en los CSV no queda ningún handle.
+Los nombres de usuario se reemplazan por un identificador anónimo (hash), así que en los CSV
+no queda ningún handle.
 
 Uso (desde la raíz del repositorio):
-    py pipeline/descargar_codeforces.py            -> 1500 usuarios (aprox. 1 hora)
-    py pipeline/descargar_codeforces.py 300        -> prueba rápida con 300 usuarios
-Si se corta, vuelve a ejecutarlo: continúa donde se quedó.
+    py pipeline/descargar_codeforces.py            1500 usuarios (cerca de 1 hora)
+    py pipeline/descargar_codeforces.py 300        prueba rápida con 300 usuarios
+Si la descarga se corta, basta con volver a ejecutarlo: continúa donde se quedó.
 
 Genera en datasets/codeforces/:
     problemas_codeforces.csv   (id_problema, nombre, rating, etiquetas)

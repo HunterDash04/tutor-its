@@ -92,7 +92,7 @@ def ahora():
     return int(time.time())
 
 
-# ---------------- usuarios ----------------
+# Usuarios
 def buscar_usuario(usuario):
     with motor_bd().connect() as c:
         r = c.execute(select(usuarios).where(usuarios.c.usuario == usuario.strip().lower())).mappings().first()
@@ -123,7 +123,7 @@ def listar_estudiantes():
                                            .order_by(usuarios.c.creado_en)).mappings()]
 
 
-# ---------------- intentos ----------------
+# Intentos
 def intentos_de(uid):
     with motor_bd().connect() as c:
         return [dict(r) for r in c.execute(select(intentos).where(intentos.c.usuario_id == uid)
@@ -145,13 +145,13 @@ def todos_los_intentos():
         return [dict(r) for r in c.execute(select(intentos)).mappings()]
 
 
-# ---------------- consentimiento de tratamiento de datos ----------------
+# Consentimiento de tratamiento de datos
 def registrar_consentimiento(uid, version):
     with motor_bd().begin() as c:
         c.execute(insert(consentimientos).values(usuario_id=uid, version_aviso=version, aceptado_en=ahora()))
 
 
-# ---------------- control de intentos de inicio de sesión ----------------
+# Control de intentos de inicio de sesión
 def _clave_bloqueo(usuario):
     return (usuario or '').strip().lower()[:60]
 

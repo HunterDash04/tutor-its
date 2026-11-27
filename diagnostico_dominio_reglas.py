@@ -1,28 +1,14 @@
 """
-Módulo de Diagnóstico de Dominio Temático — Sistema Experto Basado en Reglas.
+Diagnóstico del dominio por tema con reglas explícitas.
 
-Reemplaza al antiguo "Modelo B" (RandomForestClassifier). El Modelo B original
-entrenaba un clasificador para predecir 'dominio_tema' usando exactamente las
-mismas variables (tasa_exito, atraso_prom_dias, intentos_prom_tema) con las que
-se construía la propia etiqueta objetivo: fuga de datos directa, sin valor
-predictivo real (accuracy ~100% ficticio).
+Sustituye al antiguo Modelo B (un RandomForestClassifier), que predecía 'dominio_tema' con
+las mismas variables usadas para construir esa etiqueta (tasa_exito, atraso_prom_dias e
+intentos_prom_tema). Eso era fuga de información y explicaba su accuracy cercana al 100 %.
 
-Este módulo formaliza esa lógica como lo que realmente es: un sistema experto
-determinista, no un modelo entrenado. No hay entrenamiento, no hay .pkl, no hay
-train/test split — porque no hay nada que "aprender": el diagnóstico es una
-función directa y transparente del comportamiento agregado del estudiante en
-cada tema.
-
-Justificación metodológica (para IV.6 / bases teóricas de la tesis):
-Los sistemas expertos basados en reglas son un componente clásico y legítimo
-dentro de arquitecturas de Sistemas Tutores Inteligentes híbridos (ver II.3
-Bases teóricas), especialmente para módulos de diagnóstico donde se requiere
-transparencia y trazabilidad total de la decisión ante el usuario/asesor
-pedagógico — algo que un modelo de caja negra no ofrece. Los umbrales usados
-aquí (tasa de éxito, atraso promedio, intentos promedio) están fundamentados
-en los mismos criterios de rendimiento académico ya utilizados por OULAD para
-definir 'final_result' (aprobación >= 40%, penalización por reintentos y
-demoras), manteniendo consistencia con el resto del sistema.
+Aquí la misma lógica se aplica como un conjunto de reglas deterministas: no hay entrenamiento
+ni archivo .pkl, y cada diagnóstico se puede rastrear hasta los valores que lo produjeron.
+Los umbrales siguen los criterios de rendimiento con que OULAD define final_result
+(aprobación con 40 % o más, penalización por reintentos y demoras).
 """
 
 UMBRAL_MIN_INTERACCIONES = 2

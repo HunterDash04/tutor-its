@@ -1,10 +1,10 @@
 """
-topicos_codeforces.py — categorías temáticas del ITS construidas sobre las etiquetas
-REALES que Codeforces asigna a cada problema.
+Categorías temáticas del ITS, construidas a partir de las etiquetas que Codeforces asigna a
+cada problema.
 
-Cada etiqueta original se agrupa en una categoría macro (solo se agrupa vocabulario;
-no se inventa ninguna relación). Un problema puede pertenecer a varias categorías
-porque Codeforces le asigna varias etiquetas.
+Cada etiqueta original se agrupa en una categoría macro; solo se agrupa vocabulario, sin
+agregar relaciones nuevas. Un problema puede estar en varias categorías porque Codeforces le
+asigna varias etiquetas.
 """
 
 CATEGORIAS = [

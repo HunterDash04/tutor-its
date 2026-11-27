@@ -1,26 +1,24 @@
 """
-entrenar_modelo_a.py  (v2 — dataset a nivel estudiante, 3 estados cognitivos)
+Entrena y evalúa el Modelo A: diagnóstico del estado cognitivo del estudiante (3 estados) a
+mitad del curso (corte del 50 %), con una fila por estudiante-curso.
 
-Diagnóstico del estado cognitivo del estudiante a mitad de curso (corte 50%).
-
-Protocolo experimental (responde a los comentarios 40/45/50/56 de la asesora):
-  1. Partición holdout 80/20 AGRUPADA por estudiante (un mismo estudiante nunca
-     aparece en entrenamiento y prueba a la vez).
-  2. Comparación de 9 algoritmos candidatos con validación cruzada estratificada
-     y agrupada de 5 folds sobre el conjunto de entrenamiento.
-  3. Selección del mejor por F1-macro (métrica robusta al desbalance de clases).
-  4. Optimización de hiperparámetros del modelo seleccionado (RandomizedSearchCV,
-     12 combinaciones, validación agrupada de 3 folds).
-  5. Evaluación final una sola vez sobre el holdout + intervalo de confianza
-     bootstrap (95%).
-  6. Validación temporal: entrenar con cohortes 2013 y evaluar con cohortes 2014.
-  7. Comparación contra un baseline trivial (clase mayoritaria).
+Protocolo:
+  1. Partición 80/20 agrupada por estudiante: nadie aparece a la vez en entrenamiento y prueba.
+  2. Comparación de 10 algoritmos (XGBoost solo si está instalado) con validación cruzada
+     estratificada y agrupada de 5 pliegues sobre el conjunto de entrenamiento.
+  3. Selección por F1-macro, adecuado con clases desbalanceadas.
+  4. Ajuste de hiperparámetros del modelo elegido (RandomizedSearchCV, 12 combinaciones,
+     validación agrupada de 3 pliegues).
+  5. Evaluación final, una sola vez, en el conjunto de prueba, con intervalos de confianza
+     bootstrap al 95 %.
+  6. Validación temporal: entrenar con las cohortes de 2013 y evaluar con las de 2014.
+  7. Comparación con una línea base que siempre predice la clase mayoritaria.
 
 Ejecutar desde la raíz del repositorio, después de:  py pipeline/construir_dataset_estudiante.py 0.5
-Genera (en la carpeta resultados_modelo_a/):
+Genera en resultados_modelo_a/:
   tabla_comparativa_modelos.csv, resultados_finales.txt, matriz_confusion.png,
   importancia_variables.png, comparacion_modelos.png
-y en la raíz: modelo_diagnostico_final.pkl
+y en la raíz, modelo_diagnostico_final.pkl.
 """
 import os
 import time
@@ -155,7 +153,7 @@ def main():
     X_tr, X_te, y_tr, y_te, g_tr = X.iloc[i_tr], X.iloc[i_te], y[i_tr], y[i_te], grupos[i_tr]
     cv = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=SEMILLA)
 
-    # ---------------- 1. Comparación de candidatos ----------------
+    # 1. Comparación de candidatos
     filas = []
     for nombre, (modelo, escalar) in candidatos().items():
         t0 = time.time()
@@ -172,7 +170,7 @@ def main():
     tabla = pd.DataFrame(filas).sort_values('CV_F1_macro', ascending=False).round(4)
     tabla.to_csv(f'{SALIDA}/tabla_comparativa_modelos.csv', index=False)
 
-    # ---------------- 2. Selección + optimización ----------------
+    # 2. Selección y ajuste de hiperparámetros
     ganador = tabla[tabla['Modelo'] != 'Baseline (clase mayoritaria)'].iloc[0]['Modelo']
     print(f'\nModelo seleccionado por F1-macro en CV: {ganador}')
     espacios = {
@@ -203,7 +201,7 @@ def main():
         mejores = {}
         pipe.fit(X_tr, y_tr)
 
-    # ---------------- 3. Evaluación final en holdout ----------------
+    # 3. Evaluación final en el conjunto de prueba
     p_te = pipe.predict(X_te)
     m_te = metricas(y_te, p_te)
     ic_acc, ic_f1 = bootstrap_ic(y_te, p_te)
@@ -212,7 +210,7 @@ def main():
     nombres_pr = [clases[i] for i in p_te]
     reporte = classification_report(nombres_te, nombres_pr, digits=3)
 
-    # ---------------- 4. Validación temporal 2013 -> 2014 ----------------
+    # 4. Validación temporal: 2013 a 2014
     anio = df['code_presentation'].str[:4]
     i13, i14 = np.where(anio == '2013')[0], np.where(anio == '2014')[0]
     pipe_t = armar(*candidatos()[ganador])
@@ -221,12 +219,12 @@ def main():
     pipe_t.fit(X.iloc[i13], y[i13])
     m_temp = metricas(y[i14], pipe_t.predict(X.iloc[i14]))
 
-    # ---------------- 5. Figuras ----------------
+    # 5. Figuras
     cm = confusion_matrix(nombres_te, nombres_pr, labels=ORDEN_ESTADOS)
     fig, ax = plt.subplots(figsize=(7, 6))
     ConfusionMatrixDisplay(cm, display_labels=[e.split(' - ')[0] for e in ORDEN_ESTADOS]).plot(
         cmap='Blues', ax=ax, values_format='d', colorbar=False)
-    ax.set_title(f'Matriz de confusión — {ganador} (holdout)')
+    ax.set_title(f'Matriz de confusión: {ganador} (conjunto de prueba)')
     plt.tight_layout(); plt.savefig(f'{SALIDA}/matriz_confusion.png', dpi=200); plt.close()
 
     t = tabla[tabla['Modelo'] != 'Baseline (clase mayoritaria)'].sort_values('CV_F1_macro')
@@ -235,7 +233,7 @@ def main():
     base_f1 = tabla.loc[tabla['Modelo'] == 'Baseline (clase mayoritaria)', 'CV_F1_macro'].iloc[0]
     ax.axvline(base_f1, ls='--', color='gray', label=f'Baseline ({base_f1:.2f})')
     ax.set_xlabel('F1-macro (validación cruzada agrupada, 5 folds)'); ax.set_xlim(0, 0.85); ax.legend(loc='lower right')
-    ax.set_title('Comparación de algoritmos — Modelo A')
+    ax.set_title('Comparación de algoritmos, Modelo A')
     plt.tight_layout(); plt.savefig(f'{SALIDA}/comparacion_modelos.png', dpi=200); plt.close()
 
     imp = permutation_importance(pipe, X_te, y_te, scoring='f1_macro', n_repeats=5,
@@ -248,14 +246,14 @@ def main():
     plt.tight_layout(); plt.savefig(f'{SALIDA}/importancia_variables.png', dpi=200); plt.close()
     serie.sort_values(ascending=False).round(4).to_csv(f'{SALIDA}/importancia_variables.csv')
 
-    # ---------------- 6. Modelo de producción ----------------
+    # 6. Modelo de producción
     pipe.fit(X, y)
     joblib.dump({'modelo': pipe, 'features': FEATURES + ['code_module'], 'clases': clases,
                  'nombre': ganador, 'hiperparametros': mejores, 'corte': 0.5},
                 'modelo_diagnostico_final.pkl')
 
     texto = [
-        '=' * 70, 'RESULTADOS FINALES — MODELO A (3 estados, corte 50% del curso)', '=' * 70,
+        '=' * 70, 'Resultados finales del Modelo A (3 estados, corte al 50 % del curso)', '=' * 70,
         f'Estudiantes-curso: {len(df):,} | train: {len(i_tr):,} | holdout: {len(i_te):,} (agrupado por estudiante)',
         f'Modelo seleccionado: {ganador}', f'Hiperparámetros: {json.dumps(mejores, default=str)}', '',
         'HOLDOUT (evaluado una sola vez):',

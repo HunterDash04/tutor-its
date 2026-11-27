@@ -1,31 +1,26 @@
 """
-motor_recomendacion.py — Motor de recomendación HÍBRIDO entrenado con datos reales
-de Codeforces (envíos reales de 1,500 usuarios y catálogo de problemas con etiquetas
-y dificultad oficiales).
+Motor de recomendación híbrido entrenado con datos de Codeforces: envíos de 1 500 usuarios
+y el catálogo de problemas con sus etiquetas y su dificultad oficial.
 
-El motor estima, para cada problema candidato, la probabilidad de que el estudiante
-lo resuelva al primer envío, P(éxito). Combina tres fuentes de información:
+Para cada problema candidato estima P(éxito), la probabilidad de que el estudiante lo
+resuelva al primer envío, con tres fuentes de información:
 
-  1. ESTADO DEL ESTUDIANTE (knowledge tracing):
-     - Habilidad global tipo Elo, actualizada después de cada intento.
-     - Ajuste de habilidad por categoría y conteo de éxitos/fallos por categoría
-       (estilo Performance Factors Analysis, Pavlik et al., 2009).
-  2. CONTENIDO del problema: dificultad oficial (rating) y categorías temáticas.
-  3. COLABORATIVO:
-     - Dificultad colectiva: tasa de éxito al primer envío de OTROS usuarios en ese problema.
-     - Factorización (SVD) de la matriz usuario × categoría: proyecta al estudiante en el
-       espacio latente aprendido de otros usuarios y estima su dominio en cada categoría.
+  1. Estado del estudiante (knowledge tracing): habilidad global tipo Elo, que se actualiza
+     después de cada intento, más un ajuste de habilidad y un conteo de éxitos y fallos por
+     categoría, al estilo de Performance Factors Analysis (Pavlik et al., 2009).
+  2. Contenido del problema: dificultad oficial (rating) y categorías temáticas.
+  3. Información colaborativa: la tasa de éxito al primer envío de los demás usuarios en ese
+     problema y una factorización SVD de la matriz usuario x categoría, que estima el dominio
+     del estudiante en cada categoría a partir de lo aprendido con otros usuarios.
 
 Un modelo de Gradient Boosting combina todas las variables (ver entrenar_recomendador.py).
+La clase EstadoEstudiante se usa tanto para construir los datos de entrenamiento como en la
+sesión en vivo, de modo que el modelo recibe las mismas variables en los dos casos.
 
-La MISMA clase EstadoEstudiante se usa para construir los datos de entrenamiento
-(reproduciendo el historial real de cada usuario) y en la sesión en vivo del simulador,
-así el modelo ve exactamente las mismas variables en ambos casos.
-
-Política de recomendación (Zona de Desarrollo Próximo): según el estado cognitivo
-diagnosticado, se busca un problema cuya P(éxito) esté cerca de una meta:
-  Riesgo  -> 0.75 (afianzar)      Normal -> 0.60 (progresar)      Dominio -> 0.45 (desafiar)
-dentro de la categoría más débil (Riesgo/Normal) o de una categoría aún poco practicada.
+Política de recomendación (zona de desarrollo próximo): se busca un problema cuya P(éxito)
+quede cerca de una meta que depende del estado cognitivo diagnosticado (Riesgo 0.75,
+Aprendizaje Normal 0.60, Dominio Alto 0.45), dentro de la categoría más débil del estudiante
+(Riesgo y Normal) o de una categoría que ha practicado poco (Dominio).
 """
 import math
 from collections import defaultdict
@@ -71,7 +66,7 @@ class EstadoEstudiante:
         self.fallos_cat = defaultdict(int)
         self.vistos = set()
 
-    # ---------- variables para un problema candidato ----------
+    # Variables para un problema candidato
     def variables(self, rating, cats, stats_problema, colaborativo):
         conocido = rating is not None and not (isinstance(rating, float) and math.isnan(rating))
         r = float(rating) if conocido else self.habilidad
@@ -99,7 +94,7 @@ class EstadoEstudiante:
             'dominio_svd_categoria': colaborativo.dominio_categorias(self, cats),
         }
 
-    # ---------- actualización tras un intento real ----------
+    # Actualización después de cada intento
     def actualizar(self, rating, cats, exito_primer_envio, id_problema=None):
         y = 1.0 if exito_primer_envio else 0.0
         conocido = rating is not None and not (isinstance(rating, float) and math.isnan(rating))

@@ -157,9 +157,10 @@ Todas se calculan **solo con el historial previo** al intento. Son las mismas en
 
 | Tabla | Columnas principales | Descripción |
 |---|---|---|
-| `usuarios` | id, usuario, nombre, hash, rol, gpa, habilidad_inicial, handle_cf, creado_en, ultimo_acceso | Cuentas. `hash` = PBKDF2-SHA256 con sal; la contraseña nunca se guarda. `rol` = estudiante o docente. |
+| `usuarios` | id, usuario, nombre, hash, rol, gpa, habilidad_inicial, handle_cf, creado_en, ultimo_acceso | Cuentas. `hash` = PBKDF2-SHA256 con sal aleatoria y 600 000 iteraciones; la contraseña nunca se guarda. `rol` = estudiante o docente. |
 | `intentos` | id, usuario_id, id_problema, nombre_problema, rating, etiquetas, categoria_objetivo, estado_previo, p_exito, meta, mostrado_en, registrado_en, resultado, envios, tiempo_s, modo, estado_resultante, habilidad_despues | Cada ejercicio recomendado y su resultado. `resultado` = resuelto, no_resuelto u omitido. `modo` = manual o codeforces. `tiempo_s` se mide automáticamente desde `mostrado_en`. Si `registrado_en` es nulo, la recomendación sigue pendiente. |
 | `consentimientos` | id, usuario_id, version_aviso, aceptado_en | Evidencia de aceptación del aviso de privacidad (Ley N.° 29733). |
+| `bloqueos_acceso` | usuario, fallos, bloqueado_hasta | Intentos fallidos de inicio de sesión por nombre de usuario. Tras 5 fallos consecutivos la cuenta se bloquea 15 minutos; también se registran nombres inexistentes para no revelar qué cuentas existen. |
 
 Las fechas se guardan en segundos Unix (UTC).
 

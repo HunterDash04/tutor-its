@@ -1,23 +1,20 @@
 """
-construir_dataset_estudiante.py
+Construye el dataset del Modelo A (diagnóstico del estado cognitivo): una fila por
+estudiante-curso, con datos de OULAD observados hasta un día de corte.
 
-Construye el dataset del Modelo A (diagnóstico de estado cognitivo) con UNA FILA
-POR ESTUDIANTE-CURSO, usando solo datos REALES de OULAD observados hasta un día de
-corte (predicción temprana). Reemplaza a dataset_modeloA_features_reales.csv.
-
-Por qué este diseño:
-  - La etiqueta (final_result) describe al estudiante en todo el curso, así que la
-    unidad de análisis debe ser el estudiante-curso, no cada entrega individual.
-  - Solo se usa información disponible ANTES del día de corte -> no hay fuga
-    temporal: el modelo predice el resultado final sin haberlo visto.
-  - Se excluye a quien ya se retiró antes del corte (su resultado ya es conocido).
-  - No hay variables sintéticas ni con ruido aleatorio (se elimina gpa_historico,
-    que se generaba con números aleatorios; se usan las variables originales).
+Decisiones de diseño:
+  - La etiqueta (final_result) describe al estudiante en todo el curso, por eso la unidad de
+    análisis es el estudiante-curso y no cada entrega.
+  - Solo se usa información anterior al día de corte, así el modelo predice el resultado
+    final sin haberlo visto.
+  - Se excluye a quienes se retiraron antes del corte, porque su resultado ya se conoce.
+  - No hay variables sintéticas: gpa_historico, que se generaba con números aleatorios, se
+    eliminó y se usan las variables originales.
 
 Uso (desde la raíz del repositorio, con datasets/ y vle_features_agregadas.csv):
-    py pipeline/construir_dataset_estudiante.py            -> corte al 50% del curso
-    py pipeline/construir_dataset_estudiante.py 0.25       -> corte al 25% del curso
-Genera: dataset_estudiante_corte50.csv (o el % indicado)
+    py pipeline/construir_dataset_estudiante.py            corte al 50 % del curso
+    py pipeline/construir_dataset_estudiante.py 0.25       corte al 25 % del curso
+Genera dataset_estudiante_corte50.csv (o el porcentaje indicado).
 """
 import sys
 import numpy as np
@@ -42,13 +39,13 @@ def construir(fraccion_corte=0.5, dir_datos=DIR, ruta_vle=RUTA_VLE):
     sa = pd.read_csv(dir_datos + 'studentAssessment.csv')
     vle = pd.read_csv(ruta_vle)
 
-    # ---------- base: estudiante-curso + día de corte ----------
+    # Base: estudiante-curso y día de corte
     base = si.merge(reg, on=CLAVE, how='left').merge(cursos, on=['code_module', 'code_presentation'])
     base['dia_corte'] = (base['module_presentation_length'] * fraccion_corte).round()
     # quien se retiró antes del corte ya tiene resultado conocido: no se predice
     base = base[~(base['date_unregistration'] <= base['dia_corte'])].copy()
 
-    # ---------- variables de perfil (reales, sin ruido) ----------
+    # Variables de perfil
     base['nivel_educativo'] = base['highest_education'].map(ORD_EDU)
     base['banda_edad'] = base['age_band'].map(ORD_EDAD)
     base['indice_privacion_imd'] = base['imd_band'].map(ORD_IMD)          # NaN permitido
@@ -58,7 +55,7 @@ def construir(fraccion_corte=0.5, dir_datos=DIR, ruta_vle=RUTA_VLE):
     base['dias_registro_antes_inicio'] = -base['date_registration']       # >0 = se inscribió antes
     base['semestre_febrero'] = base['code_presentation'].str.endswith('B').astype(int)
 
-    # ---------- actividad VLE hasta el corte ----------
+    # Actividad en el entorno virtual hasta el corte
     v = vle.merge(base[CLAVE + ['dia_corte']], on=CLAVE)
     v = v[v['date'] <= v['dia_corte']]
     g = v.groupby(CLAVE)
@@ -86,7 +83,7 @@ def construir(fraccion_corte=0.5, dir_datos=DIR, ruta_vle=RUTA_VLE):
     base['clics_por_dia_activo'] = base['clics_totales'] / base['dias_activos'].replace(0, np.nan)
     base['clics_por_dia_activo'] = base['clics_por_dia_activo'].fillna(0)
 
-    # ---------- evaluaciones con fecha límite antes del corte (sin examen final) ----------
+    # Evaluaciones con fecha límite antes del corte (sin el examen final)
     a = asses[asses['assessment_type'] != 'Exam'].copy()
     a = a.merge(cursos, on=['code_module', 'code_presentation'])
     a['date'] = a['date'].fillna(a['module_presentation_length'])
@@ -131,10 +128,10 @@ def construir(fraccion_corte=0.5, dir_datos=DIR, ruta_vle=RUTA_VLE):
 
 
 FEATURES = [
-    # perfil académico/demográfico (reales)
+    # perfil académico y demográfico
     'nivel_educativo', 'banda_edad', 'indice_privacion_imd', 'discapacidad',
     'intentos_previos', 'creditos_matriculados', 'dias_registro_antes_inicio', 'semestre_febrero',
-    # comportamiento en el entorno virtual (clics reales)
+    # comportamiento en el entorno virtual (clics)
     'clics_totales', 'dias_activos', 'clics_antes_inicio', 'clics_ultimas_2_semanas',
     'semanas_activas', 'tendencia_clics', 'dias_desde_ultima_actividad', 'clics_por_dia_activo',
     # desempeño en evaluaciones vencidas antes del corte

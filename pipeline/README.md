@@ -2,7 +2,7 @@
 
 Esta carpeta reproduce, desde los datos públicos, los dos modelos del sistema y los archivos que usa la app (`motor_recomendacion.pkl` y `calibracion_diagnostico.json`).
 
-**Todos los comandos se ejecutan desde la raíz del repositorio.**
+Todos los comandos se ejecutan desde la raíz del repositorio.
 
 ## Requisitos
 ```
@@ -27,9 +27,9 @@ py -m pip install -r pipeline/requirements-pipeline.txt
 Los pasos 3 y 5 son independientes entre sí. Para actualizar la app basta con el paso 5: sube el `.pkl` y el `.json` nuevos al repositorio y Streamlit Cloud se redespliega solo.
 
 ## Reproducibilidad
-- **Semillas:** todas fijas (`SEMILLA = 42`).
-- **Validación:** siempre agrupada por estudiante o usuario, para que nadie esté a la vez en entrenamiento y en prueba.
-- **Sin mirar el futuro:** las variables de cada intento se calculan solo con información anterior a ese intento.
-- **Versiones:** las librerías están fijadas en `requirements-pipeline.txt`. El `.pkl` se carga en la app con la misma versión de scikit-learn (1.9.1).
+- Semillas: todas fijas (`SEMILLA = 42`).
+- Validación: siempre agrupada por estudiante o usuario, para que nadie esté a la vez en entrenamiento y en prueba.
+- Sin mirar el futuro: las variables de cada intento se calculan solo con información anterior a ese intento.
+- Versiones: las librerías están fijadas en `requirements-pipeline.txt`. El `.pkl` se carga en la app con la misma versión de scikit-learn (1.9.1).
 
 La descripción de cada variable está en [`DICCIONARIO_DATOS.md`](DICCIONARIO_DATOS.md).

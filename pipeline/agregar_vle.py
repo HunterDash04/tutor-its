@@ -1,10 +1,10 @@
 """
-agregar_vle.py — paso 1 del pipeline (OULAD).
+Paso 1 del pipeline (OULAD).
 
-Agrega studentVle.csv (clics por recurso, ~450 MB) a clics por estudiante, módulo,
+Agrega studentVle.csv (clics por recurso, unos 450 MB) a clics por estudiante, módulo,
 presentación y día. Ejecutar desde la raíz del repositorio:
     py pipeline/agregar_vle.py
-Genera: vle_features_agregadas.csv
+Genera vle_features_agregadas.csv.
 """
 import pandas as pd
 
